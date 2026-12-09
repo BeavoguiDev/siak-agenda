@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#202020">
+  <meta name="description" content="L’agenda de votre équipe : organisez vos événements, réservez le personnel et les équipements, suivez les montants facturés à vos clients.">
+  <title>SIAK Agenda — L’organisation, en équipe</title>
+  <link rel="icon" type="image/jpeg" href="./assets/logo-siak.jpeg">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./theme.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navigation principale">
+      <a class="brand" href="#dashboard" aria-label="SIAK Agenda, accueil"><img class="brand-logo" src="./assets/logo-siak.jpeg" alt="SIAK Multi Services" width="180" height="84"><span class="brand-sub">Agenda d’équipe</span></a>
+      <div class="workspace-label">VOTRE ESPACE</div>
+      <nav id="navigation"></nav>
+      <div class="sidebar-bottom">
+        <div class="team-note"><span class="mini-avatars"><i>MD</i><i>AB</i><i>IC</i></span><strong>Un agenda. Toute l’équipe.</strong><p>Les bons moments commencent par une bonne organisation.</p></div>
+        <button class="nav-item" data-action="settings" type="button"><span data-icon="settings"></span><span>Paramètres & accès</span></button>
+        <a class="nav-item" href="./GUIDE.html" target="_blank" rel="noopener"><span data-icon="help"></span><span>Guide de mise en ligne</span></a>
+        <div class="sidebar-footer">SIAK AGENDA <span>v1.0</span></div>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="breadcrumb"><a class="header-logo" href="#dashboard" aria-label="SIAK Agenda, accueil"><img src="./assets/logo-siak.jpeg" alt="SIAK Multi Services" width="66" height="34"></a>Espace de travail <span>/</span> <strong id="breadcrumb-title">Vue d’ensemble</strong></div>
+        <div class="topbar-right"><button class="sync-badge" data-action="refresh" title="Actualiser les données" type="button"><span data-icon="cloud"></span><span id="sync-label">Chargement…</span></button><button class="profile" data-action="account" type="button" title="Compte et accès"><span id="profile-initials">SA</span></button></div>
+      </header>
+      <div id="mode-banner" class="mode-banner" hidden></div>
+      <main id="main" tabindex="-1"><div class="loading-state">Préparation de votre agenda…</div></main>
+      <footer class="page-footer"><span>Un peu d’organisation, beaucoup de possibilités.</span><span>SIAK Agenda</span></footer>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-navigation" aria-label="Navigation mobile"></nav>
+  <dialog id="modal" aria-labelledby="modal-title"><div id="modal-content"></div></dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><div class="noscript">Activez JavaScript pour utiliser votre agenda.</div></noscript>
+</body>
+</html>

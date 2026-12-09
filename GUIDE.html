@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mettre SIAK Agenda en ligne gratuitement</title><link rel="icon" type="image/jpeg" href="./assets/logo-siak.jpeg"><link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./theme.css"></head>
+<body><main class="guide-page">
+  <a href="./index.html" class="brand"><img class="brand-logo" src="./assets/logo-siak.jpeg" alt="SIAK Multi Services" width="180" height="84"><span class="brand-sub">Agenda d’équipe</span></a>
+  <h1>Votre agenda, en ligne et en équipe.</h1>
+  <p>Le site est construit en HTML, CSS et JavaScript. Il fonctionne sans compilation. GitHub Pages héberge le site et Supabase conserve les événements partagés et gère la connexion des membres.</p>
+  <div class="notice"><strong>Pour commencer :</strong> vous pouvez déjà tester le site en mode démo. Les données restent dans votre navigateur. Le partage entre téléphones et ordinateurs commence une fois les étapes Supabase terminées. Les exemples ne sont jamais envoyés automatiquement à votre base partagée.</div>
+
+  <h2>1. Créer une base Supabase gratuite</h2>
+  <ol><li>Ouvrez <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">Supabase</a>, créez un compte et un nouveau projet sur l’offre <strong>Free</strong>. Choisissez un mot de passe de base de données et conservez-le dans un endroit privé.</li><li>Dans votre projet, ouvrez <strong>SQL Editor → New query</strong>.</li><li>Ouvrez le fichier <a href="./supabase/schema.sql" target="_blank" rel="noopener">supabase/schema.sql</a>, copiez tout son contenu dans l’éditeur SQL et cliquez sur <strong>Run</strong>.</li><li>La base est prête : événements, ressources, réservations et droits d’accès sont créés.</li></ol>
+
+  <h2>2. Créer les accès de l’équipe</h2>
+  <p>Un membre du personnel et un compte utilisateur sont deux choses différentes : le personnel est affecté aux événements ; un compte permet de se connecter au site.</p>
+  <ol><li>Dans Supabase, ouvrez <strong>Authentication → Users → Add user → Create new user</strong>. Renseignez l’e-mail et un mot de passe pour votre premier compte. Confirmez le compte directement si l’option « Auto confirm user » est proposée. Ce parcours ne nécessite pas d’envoi d’e-mail.</li><li>Dans <strong>SQL Editor</strong>, exécutez cette requête en remplaçant le nom et l’e-mail par ceux du compte créé :</li></ol>
+  <pre>insert into public.team_members (user_id, display_name, can_edit)
+select id, 'Votre prénom et nom', true
+from auth.users
+where lower(email) = lower('vous@exemple.com')
+on conflict (user_id) do update
+set display_name = excluded.display_name,
+    can_edit = excluded.can_edit;</pre>
+  <p>Répétez pour chaque personne. Utilisez <strong>true</strong> pour autoriser la création, la modification et la suppression, ou <strong>false</strong> pour la consultation seule. Vérifiez dans <strong>Table Editor → team_members</strong> qu’une ligne a bien été ajoutée pour chaque compte. Une requête qui ne trouve pas l’e-mail n’ajoute aucune ligne.</p>
+  <p>Dans les réglages d’Authentication, désactivez les nouvelles inscriptions publiques si elles sont activées. L’application ne propose pas d’inscription libre. Le responsable ajoute et retire les accès dans Supabase. Pour retirer l’accès, supprimez la ligne concernée dans <strong>team_members</strong>. Pour réinitialiser un mot de passe, utilisez l’administration Supabase.</p>
+
+  <h2>3. Connecter le site à votre base</h2>
+  <ol><li>Dans les paramètres du projet Supabase, retrouvez le <strong>Project URL</strong> et la <strong>Publishable key</strong> (ou l’ancienne clé publique <strong>anon</strong>).</li><li>Ouvrez <strong>config.js</strong> et complétez les deux valeurs vides :</li></ol>
+  <pre>supabaseUrl: 'https://VOTRE-PROJET.supabase.co',
+supabasePublishableKey: 'sb_publishable_…',</pre>
+  <p>Ces deux valeurs sont publiques et peuvent être présentes dans GitHub. Les règles de la base protègent les données et limitent l’accès aux membres autorisés. <strong>Ne publiez jamais de clé secret/service_role, de mot de passe ni de chaîne de connexion à la base.</strong> Ne désactivez pas les règles RLS.</p>
+  <p>Le fichier <strong>config.js</strong> permet aussi de modifier le nom et la devise. Les horaires de cette version sont toujours saisis et affichés à l’heure de Conakry (UTC+0). Les montants facturés aux clients sont exprimés en unités entières.</p>
+
+  <h2>4. Publier sur GitHub Pages</h2>
+  <ol><li>Connectez-vous à <a href="https://github.com/new" target="_blank" rel="noopener">GitHub</a> et créez un dépôt <strong>public</strong> nommé <strong>siak-agenda</strong>.</li><li>Dans le dépôt, choisissez <strong>Add file → Upload files</strong>. Ajoutez les fichiers et dossiers du projet. <strong>index.html doit se trouver à la racine du dépôt</strong>, à côté de app.js, core.js, store.js, config.js, styles.css et GUIDE.html. Ajoutez aussi les dossiers assets et supabase.</li><li>Validez avec <strong>Commit changes</strong>. Aucune installation ni compilation n’est nécessaire.</li><li>Ouvrez <strong>Settings → Pages</strong>. Sous <strong>Build and deployment</strong>, choisissez <strong>Deploy from a branch</strong>, puis <strong>main</strong> et <strong>/ (root)</strong>. Cliquez sur <strong>Save</strong>.</li><li>Après le déploiement, GitHub affiche l’adresse du site : <strong>https://VOTRE-NOM.github.io/siak-agenda/</strong>. Ouvrez-la et partagez-la à l’équipe.</li></ol>
+  <p>Pour faire une mise à jour, modifiez ou remplacez les fichiers dans le dépôt : GitHub Pages republie les changements. Vous n’avez pas besoin de nom de domaine payant.</p>
+
+  <h2>5. Vérifier ensemble</h2>
+  <ol><li>Le bandeau ne doit plus afficher « Mode démo ». Connectez-vous avec le compte créé.</li><li>Ajoutez les personnes dans <strong>Personnel</strong>, puis le matériel dans <strong>Équipements</strong>.</li><li>Créez un événement, choisissez un créneau, affectez des ressources et renseignez le montant de la facture client.</li><li>Sur un autre téléphone, ouvrez le même site et connectez-vous avec un autre compte autorisé. L’événement doit apparaître. L’agenda se met à jour toutes les 30 secondes ; le bouton « Agenda partagé » permet une actualisation immédiate.</li><li>Avec un compte en consultation, les boutons de modification ne sont pas proposés et la base refuse les écritures.</li></ol>
+
+  <h2>6. Utiliser et sauvegarder l’agenda</h2>
+  <ul><li><strong>À venir / En cours / Réalisé :</strong> ces états suivent automatiquement les dates. « Réalisé » signifie que le créneau est terminé ; aucun compte rendu n’est exigé.</li><li><strong>Brouillon / Annulé :</strong> ces événements ne bloquent pas les ressources. Un événement confirmé bloque le personnel et le matériel durant tout son intervalle.</li><li><strong>Journées entières :</strong> le dernier jour saisi est inclus. Deux créneaux qui se suivent sans se chevaucher peuvent utiliser la même ressource.</li><li><strong>Facturation du mois :</strong> somme des montants facturés aux clients pour les événements confirmés qui commencent dans le mois affiché. Chaque montant correspond au total que le client doit payer pour son événement. Ce total ne permet pas de savoir si la facture a déjà été réglée.</li><li><strong>Exporter :</strong> l’onglet Événements exporte les résultats filtrés en CSV ; le détail d’un événement permet de l’ajouter à un calendrier au format ICS.</li><li><strong>Sauvegarde :</strong> dans Paramètres & accès, téléchargez régulièrement une copie JSON. La restauration automatique de ce fichier n’est pas incluse ; conservez-le pour une récupération manuelle. L’offre gratuite ne fournit pas de sauvegardes automatiques incluses.</li></ul>
+  <div class="notice"><strong>Coût et limites :</strong> GitHub Pages est disponible gratuitement pour les dépôts publics. L’offre Free de Supabase comprend actuellement une base de 500 Mo et 50 000 utilisateurs actifs mensuels. Un projet gratuit peut être mis en pause après une semaine d’inactivité ; réactivez-le depuis Supabase si nécessaire. Ces conditions peuvent évoluer : consultez les <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">conditions GitHub Pages</a> et les <a href="https://supabase.com/pricing">tarifs Supabase</a>. Aucun abonnement payant n’est nécessaire pour démarrer dans ces limites.</div>
+  <a class="btn btn-teal" href="./index.html">Retrouver mon agenda</a>
+</main></body></html>

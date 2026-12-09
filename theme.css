@@ -1,0 +1,139 @@
+/* Identité SIAK Multi Services : noir, orange et doré. */
+:root {
+  --ink: #242424;
+  --muted: #707078;
+  --paper: #f6f7f9;
+  --line: #e7e7eb;
+  --accent: #efab26;
+  --accent-dark: #9b560b;
+  --teal: #292726;
+  --sidebar: #202020;
+  --brand-gold: #efab26;
+  --brand-orange: #cf6a13;
+  --brand-pale: #fff5df;
+}
+
+/* Navigation et repères de marque. */
+.sidebar { color: #c6c5c3; }
+.sidebar .brand-sub { color: #d1cbc1; }
+.workspace-label, .sidebar-footer { color: #aaa39a; }
+.nav-item svg { color: #aaa8a3; }
+.nav-item.active {
+  background: #3b3121;
+  color: #fff0ca;
+  box-shadow: inset 3px 0 0 var(--brand-gold);
+}
+.nav-item.active svg { color: #ffc35c; }
+.nav-count { color: #edc88a; background: #ffffff0c; }
+.team-note strong { color: #eeeae3; }
+.team-note p { color: #aaa7a1; }
+.mini-avatars i { background: #e1cba4; color: #5b4529; }
+.mini-avatars i:nth-child(2) { background: #e7bfa1; }
+.mini-avatars i:nth-child(3) { background: #cecdca; }
+.topbar { border-top: 3px solid var(--brand-gold); }
+.breadcrumb strong { color: #454345; }
+.sync-badge { color: #68625a; background: #f5f3ef; }
+.profile { color: #7b510c; border-color: #ead5ad; background: #fff2d7; }
+.eyebrow { color: #98600b; }
+.mode-banner { border-color: #ecdfc2; color: #795c2d; background: #fff9ed; }
+.mobile-nav a { color: #828086; }
+.mobile-nav a.active { background: #fff2d8; color: #885407; }
+
+/* Actions : un accent franc, avec des textes foncés pour le contraste. */
+.btn-primary, .btn-teal {
+  color: #2a2112;
+  background: linear-gradient(110deg, #ef9d23, #f5be3f);
+  border-color: #e6a12b;
+  box-shadow: 0 3px 9px #b7781014;
+  font-weight: 700;
+}
+.btn-primary:hover, .btn-teal:hover {
+  background: linear-gradient(110deg, #f5ad3d, #ffcc58);
+  border-color: #d48b18;
+}
+.btn:hover, .icon-button:hover { border-color: #d2c4ad; }
+.btn-text, .guide-link, .guide-page a { color: #93530b; }
+.btn-danger, .btn-danger:hover { color: #a63f33; }
+.guide-page a.btn-teal { color: #2a2112; }
+.event-title:hover { color: #99500a; }
+button:focus-visible, a:focus-visible { outline-color: #bc6a12; }
+input:focus, select:focus, textarea:focus { outline-color: #a45b0b; }
+input[type=checkbox], .checkbox-label input, .resource-option input { accent-color: #a45b0b; }
+.icon-button { color: #77726c; }
+.btn:not(.btn-primary):not(.btn-teal):not(.btn-danger):hover,
+.icon-button:hover { background: #faf6ee; }
+
+/* Le prochain rendez-vous porte la signature noire et dorée du logo. */
+.feature-card {
+  color: #fff;
+  background: radial-gradient(ellipse at 110% -20%, #78501e 0, #393025 32%, #252424 69%);
+  border: 1px solid #3b3429;
+}
+.feature-card::before {
+  border-color: #efab2626;
+  box-shadow: 0 0 0 38px #efab260a, 0 0 0 77px #efab2608;
+}
+.feature-kicker { color: #f7c975; }
+.feature-time { background: #efab2614; border-color: #edb34f50; color: #ffdaa0; }
+.feature-meta, .feature-bottom .avatar-label { color: #dfd8cc; }
+.feature-bottom { border-top-color: #ffffff1c; }
+.feature-bottom .avatars { --avatar-border: #252424; }
+.feature-bottom .btn {
+  color: #2b2010;
+  background: #f4ba45;
+  border: 1px solid #f5c461;
+}
+.feature-bottom .btn:hover { background: #ffcc64; }
+
+/* Cartes, calendrier et formulaires reprennent le même langage. */
+.stat-top { color: #6e6964; }
+.stat-card .stat-icon { color: #896b3b; background: #f8f1e4; }
+.stat-card:nth-child(2) .stat-icon { color: #77746f; background: #f1f0ed; }
+.stat-card:nth-child(3) .stat-icon { color: #b57327; background: #fff2df; }
+.stat-card:nth-child(4) .stat-icon { color: #9b6514; background: #fff0cc; }
+.stat-bottom b { color: #8b641f; }
+.event-date { color: #876024; background: #faf5e9; border-color: #f0e6d1; }
+.avatar { background: #eee3cc; color: #79603a; }
+.avatar:nth-child(3n+2) { background: #f3dfd1; color: #986441; }
+.avatar:nth-child(3n+3) { background: #e5e3df; color: #6b6863; }
+.tabs { background: #eeedf0; border-color: #e5e4e7; }
+.tab { color: #76747b; }
+.tab.active { color: #8b530b; }
+.calendar-legend { color: #817d75; }
+.legend-dot::before { background: #d47a17; }
+.legend-dot.today-legend::before { background: #bd8a23; }
+.mini-day { color: #5a5650; }
+.mini-day:hover { background: #fff4df; }
+.mini-day.today { color: #81530d; background: #fff0cc; }
+.mini-day.selected { color: #fff; background: #302921; }
+.mini-day.has-event::after { background: #cc7011; }
+.month-day.today { background: #fffbf2; }
+.month-day.selected { background: #fff2d8; }
+.today .day-number button { background: #eeb13e; color: #35230b; }
+.mini-day.outside { color: #bcb9b5; }
+.resource-avatar { color: #87683c; background: #f5ebd8; }
+.resource-preview:nth-child(2n) .resource-avatar { color: #9a6745; background: #f5e6db; }
+.equipment-avatar { color: #8f774e !important; background: #f6efdf !important; }
+.resource-option:has(input:checked) { border-color: #c89b4d; background: #fffaee; }
+.resource-option.busy { border-color: #eccbc5; background: #fff5f2; }
+.resource-option.busy small { color: #a24f3a; }
+.chip { color: #85612e; background: #faf2e2; }
+.detail-item > svg { color: #b78336; }
+.detail-notes { color: #71695e; }
+.tip-card { background: #fff8e9; border-color: #eee0bc; }
+.tip-card svg { color: #b47a1a; }
+.tip-card h3 { color: #825617; }
+.tip-card p { color: #8b754f; }
+.notice { color: #7d623b; border-color: #ecdfc5; background: #fff9ec; }
+.empty-state > svg { color: #c5a16b; }
+.empty-state h3 { color: #65513a; }
+.form-section { color: #9c805a; }
+.guide-page p, .guide-page li { color: #69645e; }
+.guide-page pre { background: #292623; color: #f5e6c9; }
+#toast { background: #302820; }
+#toast.error { background: #953f30; }
+
+@media print {
+  .feature-card { color: #000; background: #fff; border-color: #ddd; }
+  .feature-meta, .feature-kicker { color: #555; }
+}

@@ -38,7 +38,7 @@ const modal = document.querySelector('#modal');
 const todayKey = () => new Intl.DateTimeFormat('en-CA', { timeZone: CONFIG.timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const dayDate = key => new Date(`${key}T12:00:00Z`);
 const initialDate = dayDate(todayKey());
-const state = { route: 'dashboard', search: '', status: 'all', category: 'all', month: new Date(initialDate.getFullYear(), initialDate.getMonth(), 1), selectedDay: todayKey(), dialogEvent: null, refreshing: false, refreshFailed: false };
+const state = { route: 'dashboard', search: '', status: 'all', category: 'all', calendarPerson: '', month: new Date(initialDate.getFullYear(), initialDate.getMonth(), 1), selectedDay: todayKey(), dialogEvent: null, refreshing: false, refreshFailed: false };
 const nav = [['dashboard', 'grid', 'Vue d’ensemble', 'Accueil'], ['calendar', 'calendar', 'Calendrier', 'Calendrier'], ['events', 'list', 'Événements', 'Événements'], ['people', 'users', 'Personnel', 'Personnel'], ['equipment', 'box', 'Équipements', 'Matériel']];
 const formatDate = (value, options = {}) => new Intl.DateTimeFormat(CONFIG.locale, { timeZone: CONFIG.timeZone, day: 'numeric', month: 'short', ...options }).format(new Date(value));
 const formatTime = value => new Intl.DateTimeFormat(CONFIG.locale, { timeZone: CONFIG.timeZone, hour: '2-digit', minute: '2-digit' }).format(new Date(value));
@@ -125,14 +125,18 @@ function miniCalendar() {
   return `<div class="calendar-heading"><h2>${formatDate(state.month, { month: 'long', year: 'numeric', day: undefined })}</h2><div class="calendar-arrows"><button class="icon-button" data-action="month-prev" aria-label="Mois précédent">${icon('left')}</button><button class="icon-button" data-action="month-next" aria-label="Mois suivant">${icon('chevron')}</button></div></div><div class="mini-week">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(d => `<span>${d}</span>`).join('')}</div><div class="mini-grid">${monthDays().map(day => { const key = dateKey(day); const hasEvent = store.events.some(e => eventOnDay(e, key)); return `<button class="mini-day ${day.getMonth() !== state.month.getMonth() ? 'outside' : ''} ${key === todayKey() ? 'today' : ''} ${hasEvent ? 'has-event' : ''}" data-action="select-day" data-day="${key}" aria-label="${formatDate(day, { weekday: 'long', year: 'numeric', month: 'long' })}${hasEvent ? ', événements prévus' : ''}" ${key === todayKey() ? 'aria-current="date"' : ''}>${day.getDate()}</button>`; }).join('')}</div><div class="calendar-legend"><span class="legend-dot today-legend">Aujourd’hui</span><span class="legend-dot">Événement prévu</span></div>`;
 }
 function renderCalendar() {
-  const selected = store.events.filter(e => eventOnDay(e, state.selectedDay)).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+  const people = store.resources.filter(r => r.kind === 'person').sort((a, b) => a.name.localeCompare(b.name, CONFIG.locale));
+  if (state.calendarPerson && !people.some(p => p.id === state.calendarPerson)) state.calendarPerson = '';
+  const calendarEvents = state.calendarPerson ? store.events.filter(e => e.people_ids.includes(state.calendarPerson)) : store.events;
+  const selected = calendarEvents.filter(e => eventOnDay(e, state.selectedDay)).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
   main.innerHTML = `${pageHeader('Chaque moment a sa place.', 'Une vue claire sur les rendez-vous de votre équipe.')}
+    <div class="calendar-filter"><label for="calendar-person">Calendrier de</label><select class="filter-select" id="calendar-person"><option value="">Toute l’équipe</option>${people.map(p => `<option value="${esc(p.id)}" ${state.calendarPerson === p.id ? 'selected' : ''}>${esc(p.name)}${p.active ? '' : ' (archivé)'}</option>`).join('')}</select></div>
     <div class="calendar-toolbar"><h2>${formatDate(state.month, { month: 'long', year: 'numeric', day: undefined })}</h2><div class="calendar-controls"><button class="btn" data-action="today">Aujourd’hui</button><button class="icon-button" data-action="month-prev" aria-label="Mois précédent">${icon('left')}</button><button class="icon-button" data-action="month-next" aria-label="Mois suivant">${icon('chevron')}</button></div></div>
     <section class="panel" aria-label="Calendrier mensuel"><div class="month-week">${['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'].map(d => `<span aria-label="${d}">${d.slice(0, 3)}.</span>`).join('')}</div><div class="month-grid">${monthDays().map(day => {
-      const key = dateKey(day), events = store.events.filter(e => eventOnDay(e, key));
+      const key = dateKey(day), events = calendarEvents.filter(e => eventOnDay(e, key));
       return `<div class="month-day ${day.getMonth() !== state.month.getMonth() ? 'outside' : ''} ${key === todayKey() ? 'today' : ''} ${key === state.selectedDay ? 'selected' : ''}"><div class="day-number"><button data-action="select-day" data-day="${key}" aria-label="${formatDate(day, { weekday: 'long', month: 'long', year: 'numeric' })}, ${events.length} événement(s)" ${key === todayKey() ? 'aria-current="date"' : ''}>${day.getDate()}</button></div>${events.slice(0, 3).map(e => `<button class="calendar-event tag-${CATEGORIES[e.category]?.color || 'slate'}" data-action="detail" data-id="${e.id}" aria-label="${esc(e.name)}, ${esc(timeRange(e))}" title="${esc(e.name)}">${e.all_day ? '' : formatTime(e.starts_at) + ' '}${esc(e.name)}</button>`).join('')}${events.length > 3 ? `<button class="more-events" data-action="select-day" data-day="${key}">+ ${events.length - 3}</button>` : ''}</div>`;
     }).join('')}</div></section>
-    <section class="selected-day-section"><div class="section-heading"><h2>${formatDate(dayDate(state.selectedDay), { weekday: 'long', day: 'numeric', month: 'long' })}</h2>${store.canEdit ? '<button class="btn-text" data-action="new-event">Ajouter un événement</button>' : ''}</div><div class="panel">${selected.length ? selected.map(eventRow).join('') : empty('Rien de prévu pour ce jour', 'Une journée libre pour imaginer la suite.')}</div></section><p class="hint" style="margin-top:15px">Toutes les heures sont affichées à l’heure de Conakry (UTC+0).</p>`;
+    <section class="selected-day-section"><div class="section-heading"><h2>${formatDate(dayDate(state.selectedDay), { weekday: 'long', day: 'numeric', month: 'long' })}</h2>${store.canEdit ? '<button class="btn-text" data-action="new-event">Ajouter un événement</button>' : ''}</div><div class="panel">${selected.length ? selected.map(eventRow).join('') : empty('Rien de prévu pour ce jour', state.calendarPerson ? 'Aucun événement affecté à cette personne pour cette journée.' : 'Une journée libre pour imaginer la suite.')}</div></section><p class="hint" style="margin-top:15px">Toutes les heures sont affichées à l’heure de Conakry (UTC+0).</p>`;
 }
 
 function renderEvents() {
@@ -284,6 +288,7 @@ document.addEventListener('input', event => {
   if (event.target.id === 'resource-search') document.querySelector('#results').innerHTML = resourceResults(event.target.value);
 });
 document.addEventListener('change', event => {
+  if (event.target.id === 'calendar-person') { state.calendarPerson = event.target.value; renderCalendar(); document.querySelector('#calendar-person').focus(); }
   if (event.target.id === 'category-filter') { state.category = event.target.value; document.querySelector('#results').innerHTML = eventsResults(); }
   if (event.target.closest('#event-form') && ['start_date', 'end_date', 'start_time', 'end_time', 'all_day', 'status'].includes(event.target.name)) {
     const form = document.querySelector('#event-form');

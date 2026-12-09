@@ -6,6 +6,6 @@
   "scripts": {
     "start": "node scripts/serve.mjs",
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check app.js && node --check core.js && node --check store.js"
+    "check": "node --check app.js && node --check core.js && node --check store.js && node --check administration.js && node --check settings-ui.js"
   }
 }

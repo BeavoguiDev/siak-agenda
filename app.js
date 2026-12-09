@@ -1,4 +1,6 @@
-import { CONFIG } from './config.js';
+import { CONFIG as BASE_CONFIG } from './config.js';
+import { initializeSettingsUI, openAppSettings } from './settings-ui.js';
+const CONFIG = { ...BASE_CONFIG };
 import { AgendaStore } from './store.js';
 import { CATEGORIES, STATUS, escapeHTML as esc, dateKey, addDays, formInterval, statusOf, overlaps, filterEvents, toICS } from './core.js';
 
@@ -80,6 +82,7 @@ function updateAccess() {
 }
 
 function render() {
+  applyAppSettings();
   renderNav(); updateAccess();
   if (!store.local && !store.member) { renderLogin(); return; }
   if (state.route === 'dashboard') renderDashboard();
@@ -220,6 +223,7 @@ function showResourceForm(id) {
 }
 
 function showSettings() {
+  if (!store.local && store.member) return openAppSettings();
   showModal('Votre espace, vos accès', 'Un agenda simple, avec des données qui vous appartiennent.', `<div class="modal-body"><section class="settings-section"><h3>${store.local ? 'Démonstration sur cet appareil' : 'Votre compte d’équipe'}</h3><p>${store.local ? 'Les exemples et vos modifications sont enregistrés uniquement dans ce navigateur. Pour partager les données entre tous les membres, connectez votre projet Supabase gratuit.' : `${esc(store.member?.display_name || store.user?.email || 'Non connecté')} · ${store.canEdit ? 'Gestion des événements' : 'Consultation'}. Les comptes sont créés par la personne responsable de l’équipe.`}</p>${store.local ? '<a class="guide-link" href="./GUIDE.html" target="_blank" rel="noopener">Ouvrir le guide GitHub Pages + Supabase</a>' : ''}${!store.local && store.user ? '<div style="margin-top:15px"><button class="btn" data-action="logout">Se déconnecter</button></div>' : ''}</section><section class="settings-section"><h3>Sauvegarder les informations</h3><p>Téléchargez les événements et les ressources au format JSON pour conserver une copie. L’export CSV des événements est disponible dans l’onglet Événements.</p><div class="settings-actions"><button class="btn" data-action="export-json">${icon('download')}Sauvegarder en JSON</button><button class="btn" data-action="export-csv">${icon('download')}Exporter en CSV</button></div></section><section class="settings-section"><h3>Repères de l’équipe</h3><p>Devise : ${esc(CONFIG.currency)} · Fuseau horaire : Conakry (UTC+0).</p></section>${store.local ? '<section class="settings-section"><h3>Commencer votre agenda</h3><p>Vous pouvez retirer tous les exemples pour saisir vos propres événements, ou restaurer la démonstration.</p><div class="settings-actions"><button class="btn" data-action="reset-demo">Restaurer les exemples</button><button class="btn btn-danger" data-action="clear-demo">Effacer les données locales</button></div></section>' : ''}</div>`, '<div class="modal-footer"><button class="btn btn-teal" data-action="close-modal">Fermer</button></div>');
 }
 function renderLogin(error = '') {
@@ -241,7 +245,7 @@ async function refresh(manual = false) {
   if (state.refreshing || (!store.local && !store.member)) return;
   state.refreshing = true;
   try { await store.refresh(); state.refreshFailed = false; if (!modal.open && !document.querySelector('#search:focus, #resource-search:focus')) render(); else updateAccess(); if (manual) toast('Agenda actualisé.'); }
-  catch (error) { state.refreshFailed = true; updateAccess(); if (manual) toast(`Actualisation impossible : ${error.message}`, true); }
+  catch (error) { state.refreshFailed = true; if (!store.local && !store.member) { modal.close(); render(); renderLogin(error.message); } else updateAccess(); if (manual) toast(`Actualisation impossible : ${error.message}`, true); }
   finally { state.refreshing = false; }
 }
 
@@ -315,6 +319,15 @@ async function start() {
     if (!store.local && store.client) { render(); renderLogin(error.message); }
     else { renderNav(); updateAccess(); main.innerHTML = `<section class="panel">${empty('L’agenda n’a pas pu démarrer', error.message, '<button class="btn" data-action="settings">Paramètres et sauvegarde</button>')}</section>`; }
   }
-  setInterval(() => { if (!document.hidden) refresh(); }, 30000);
+  async function poll() { if (!document.hidden) await refresh(); setTimeout(poll, Number(store.settings.refresh_seconds || 30) * 1000); }
+  setTimeout(poll, Number(store.settings.refresh_seconds || 30) * 1000);
 }
+function applyAppSettings() {
+  CONFIG.name = store.settings.app_name;
+  CONFIG.currency = store.settings.currency;
+  document.title = CONFIG.name + ' — L’organisation, en équipe';
+  const footer = document.querySelector('.page-footer span:last-child');
+  if (footer) footer.textContent = CONFIG.name;
+}
+initializeSettingsUI({ store, modal, showModal, icon, esc, toast, render, applySettings: applyAppSettings });
 start();

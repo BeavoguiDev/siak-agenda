@@ -33,8 +33,10 @@ export function makeDemo(now = new Date()) {
 }
 
 export class AgendaStore {
-  constructor() { this.client = null; this.user = null; this.member = null; this.events = []; this.resources = []; this.local = !CONFIG.supabaseUrl && !CONFIG.supabasePublishableKey; }
-  get canEdit() { return this.local || !!this.member?.can_edit; }
+  constructor() { this.client = null; this.user = null; this.member = null; this.events = []; this.resources = []; this.local = !CONFIG.supabaseUrl && !CONFIG.supabasePublishableKey; this.settings = { app_name: CONFIG.name, organization: 'SIAK Multi Services', currency: CONFIG.currency, refresh_seconds: 30 }; }
+  get canEdit() { return this.local || (!!this.member?.can_edit && this.member?.active !== false); }
+  get isAdmin() { return !this.local && !!this.member?.is_admin && this.member?.active === true; }
+  get administrationReady() { return !!this.member && Object.hasOwn(this.member, 'is_admin'); }
   async init(onAuthChange) {
     if (this.local) {
       let saved = localStorage.getItem(STORAGE_KEY);
@@ -64,7 +66,7 @@ export class AgendaStore {
     if (!this.user) return;
     const membership = await this.client.from('team_members').select('*').eq('user_id', this.user.id).maybeSingle();
     if (membership.error) throw membership.error;
-    if (!membership.data) throw new Error('Votre compte n’a pas encore accès à l’équipe. Demandez à la personne responsable de vous ajouter dans Supabase.');
+    if (!membership.data || membership.data.active === false) throw new Error('Votre compte n’a pas accès à l’équipe. Contactez votre administrateur.');
     this.member = membership.data;
     await this.refresh();
   }
@@ -74,6 +76,15 @@ export class AgendaStore {
       this.events = data.events; this.resources = data.resources; return;
     }
     if (!this.user || !this.member) return;
+    const own = await this.client.from('team_members').select('*').eq('user_id', this.user.id).maybeSingle();
+    if (own.error) throw own.error;
+    if (!own.data || own.data.active === false) { this.member = null; this.events = []; this.resources = []; throw new Error('Votre accès a été désactivé. Contactez un administrateur.'); }
+    this.member = own.data;
+    if (this.administrationReady) {
+      const settings = await this.client.from('app_settings').select('*').eq('id', true).single();
+      if (settings.error) throw settings.error;
+      this.settings = settings.data;
+    }
     const [events, resources] = await Promise.all([
       this.client.from('events').select('*').order('starts_at'),
       this.client.from('resources').select('*').order('name'),

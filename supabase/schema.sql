@@ -95,7 +95,7 @@ begin
   delete from public.bookings where event_id = new.id;
   if new.status = 'confirmed' then
     insert into public.bookings(event_id, resource_id, period)
-    select new.id, t.id,, tstzrange(new.starts_at, new.ends_at, '[)')
+    select new.id, t.id, tstzrange(new.starts_at, new.ends_at, '[)')
     from unnest(new.people_ids || new.equipment_ids) as t(id)
     order by t.id;
   end if;

@@ -1,0 +1,4 @@
+[functions.agenda-admin]
+# Le JWT est vérifié explicitement par auth.getUser dans la fonction,
+# puis le rôle Administrateur actif est relu en base pour chaque requête.
+verify_jwt = false

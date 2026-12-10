@@ -38,3 +38,4 @@
 @media(max-width:850px){.breadcrumb::before{content:none}.header-logo{display:block}.breadcrumb{min-width:0;gap:8px}.breadcrumb strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.topbar{gap:10px}}
 @media(max-width:360px){.header-logo img{width:54px;height:30px}.topbar-right{gap:8px}.sync-badge{padding:7px;font-size:.65rem}.breadcrumb strong{max-width:82px}}
 .calendar-filter{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}.calendar-filter label{font-size:.875rem;font-weight:600}.calendar-filter .filter-select{width:100%;max-width:320px;min-width:0;flex:0 1 320px}@media(max-width:680px){.calendar-filter{gap:8px}.calendar-filter .filter-select{max-width:none;flex-basis:100%}}
+.admin-user-actions{display:flex;flex-wrap:wrap;gap:8px;flex-shrink:0}.admin-user-actions [data-settings-remove]{color:#a33524}@media(max-width:480px){.admin-user-actions{flex-direction:column}}

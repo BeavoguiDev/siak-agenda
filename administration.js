@@ -10,7 +10,7 @@ export function validateSettings(input) {
 export function validateUser(input, creating = false) {
   const name = String(input.name || '').trim();
   if (!name || name.length > 150 || !Object.hasOwn(ROLES, input.role)) throw new Error('Vérifiez le nom et le rôle de l’utilisateur.');
-  if (creating && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email || '') || input.email.length > 254 || input.password.length < 12 || input.password.length > 128)) throw new Error('Renseignez un e-mail valide et un mot de passe de 12 à 128 caractères.');
+  if (creating && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email || '') || input.email.length > 254 || typeof input.password !== 'string' || input.password.length < 12 || input.password.length > 128)) throw new Error('Renseignez un e-mail valide et un mot de passe de 12 à 128 caractères.');
   return { ...input, name };
 }
 export function requireAdmin(store) {
@@ -28,14 +28,23 @@ export async function saveUser(store, input) {
   if (error) throw error;
 }
 export async function createUser(store, input) {
-  requireAdmin(store); validateUser(input, true);
-  const { data, error } = await store.client.functions.invoke('agenda-admin', { body: input });
+  requireAdmin(store); const value = validateUser(input, true);
+  const { data: authData, error: authError } = await store.client.auth.getSession();
+  if (authError || !authData.session?.access_token) throw new Error('Votre session a expiré. Reconnectez-vous avant de créer un compte.');
+  const { data, error } = await store.client.functions.invoke('agenda-admin', { body: value, headers: { Authorization: `Bearer ${authData.session.access_token}` } });
   if (error) {
-    let message = 'Création impossible. Vérifiez la disponibilité du service puis réessayez.';
+    let message = 'Le service de création est inaccessible. Vérifiez votre connexion et le déploiement de la fonction agenda-admin.';
     try { const body = await error.context.json(); if (body.error) message = body.error; } catch {}
     throw new Error(message);
   }
   if (data?.error) throw new Error(data.error);
+}
+export async function removeUser(store, user) {
+  requireAdmin(store);
+  if (user.user_id === store.user.id) throw new Error('Vous ne pouvez pas supprimer votre propre accès.');
+  const { error } = await store.client.rpc('delete_agenda_user', { p_id: user.user_id, p_version: user.updated_at });
+  if (error?.code === 'PGRST202') throw new Error('La suppression doit être activée dans Supabase avec la migration 003_user_access.sql.');
+  if (error) throw error;
 }
 export async function saveSettings(store, input) {
   requireAdmin(store);

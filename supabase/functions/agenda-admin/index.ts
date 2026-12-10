@@ -1,8 +1,9 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 const cors = {
+  ...corsHeaders,
   'Access-Control-Allow-Origin': 'https://beavoguidev.github.io',
-  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Cache-Control': 'no-store',
 };
@@ -18,8 +19,12 @@ Deno.serve(async request => {
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: session, error: authError } = await admin.auth.getUser(authorization.slice(7));
   if (authError || !session.user) return reply(401, { error: 'Session expirée. Reconnectez-vous.' });
-  const { data: member, error: memberError } = await admin.from('team_members').select('active,is_admin').eq('user_id', session.user.id).maybeSingle();
-  if (memberError || !member?.active || !member?.is_admin) return reply(403, { error: 'Action réservée aux administrateurs.' });
+  // Même contrôle PostgreSQL que la liste et la modification des utilisateurs.
+  // Le rôle est évalué avec le JWT de la personne connectée, jamais avec une session serveur.
+  const caller = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: authorization } }, auth: { persistSession: false, autoRefreshToken: false } });
+  const allowed = await caller.rpc('is_agenda_admin');
+  if (allowed.error) return reply(503, { error: 'La vérification de vos droits est indisponible. Réessayez après actualisation.', code: 'role_check_failed' });
+  if (allowed.data !== true) return reply(403, { error: 'Votre session ne possède pas un accès Administrateur actif. Déconnectez-vous puis reconnectez-vous avec votre compte administrateur.', code: 'admin_required' });
   try {
     if (Number(request.headers.get('content-length') || 0) > 8192) return reply(413, { error: 'Requête trop volumineuse.' });
     const input = await request.json();
@@ -31,9 +36,11 @@ Deno.serve(async request => {
       return reply(400, { error: 'Vérifiez le nom, l’e-mail, le rôle et le mot de passe (12 à 128 caractères).' });
     }
     const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { display_name: name } });
-    if (error || !data.user) return reply(400, { error: 'Création impossible. Vérifiez si cet e-mail possède déjà un compte.' });
+    if (error || !data.user) {
+      const exists = error?.code === 'email_exists' || error?.code === 'user_already_exists';
+      return reply(400, { error: exists ? 'Cette adresse e-mail possède déjà un compte Supabase. Utilisez une autre adresse ou ajoutez ce compte existant à l’équipe depuis Supabase.' : 'Supabase n’a pas pu créer ce compte. Vérifiez les règles de mot de passe et réessayez.', code: error?.code || 'auth_create_failed' });
+    }
     // Le RPC conserve les contrôles du demandeur et la protection du dernier administrateur.
-    const caller = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: authorization } }, auth: { persistSession: false } });
     const saved = await caller.rpc('save_agenda_user', { p_id: data.user.id, p_name: name, p_role: role, p_active: true, p_version: null });
     if (saved.error) {
       await admin.auth.admin.deleteUser(data.user.id);
